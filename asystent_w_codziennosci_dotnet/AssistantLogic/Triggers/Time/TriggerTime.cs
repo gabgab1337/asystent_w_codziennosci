@@ -343,7 +343,42 @@ namespace AssistantLogic.Triggers.Time
 
         private bool IsInDateInterval(DateTime date, TriggerDateIntervalType interval, DateTime currentDate)
         {
-            while(date < currentDate)
+            if (interval==TriggerDateIntervalType.EveryMaundyThursday
+                || interval == TriggerDateIntervalType.EveryGoodFriday
+                || interval == TriggerDateIntervalType.EveryHolySaturday
+                || interval == TriggerDateIntervalType.EveryEasterDay
+                || interval == TriggerDateIntervalType.EveryEasterMonday)
+            {
+                if (currentDate < date)
+                {
+                    return false;
+                }
+                else
+                {
+                    switch (interval)
+                    {
+                        case TriggerDateIntervalType.EveryMaundyThursday:
+                            date = EasterDate(currentDate.Year, -3);
+                            break;
+                        case TriggerDateIntervalType.EveryGoodFriday:
+                            date = EasterDate(currentDate.Year, -2);
+                            break;
+                        case TriggerDateIntervalType.EveryHolySaturday:
+                            date = EasterDate(currentDate.Year, -1);
+                            break;
+                        case TriggerDateIntervalType.EveryEasterDay:
+                            date = EasterDate(currentDate.Year, 0);
+                            break;
+                        case TriggerDateIntervalType.EveryEasterMonday:
+                            date = EasterDate(currentDate.Year, 1);
+                            break;
+                    }
+                    return date == currentDate;
+                }
+            }
+            DateTime startDate = date;
+            int step = 1;
+            while (date < currentDate)
             {
                 switch(interval)
                 {
@@ -362,36 +397,24 @@ namespace AssistantLogic.Triggers.Time
                         date = date.AddDays(21);
                         break;
                     case TriggerDateIntervalType.EveryMonth:
-                        date = date.AddMonths(1);
+                        date = startDate.AddMonths(step*1);
                         break;
                     case TriggerDateIntervalType.EveryTwoMonths:
-                        date = date.AddMonths(2);
+                        date = startDate.AddMonths(step*2);
                         break;
                     case TriggerDateIntervalType.EveryThreeMonths:
-                        date = date.AddMonths(3);
+                        date = startDate.AddMonths(step*3);
                         break;
                     case TriggerDateIntervalType.EveryYear:
-                        date = date.AddYears(1);
+                        date = startDate.AddYears(step*1);
                         break;
                     case TriggerDateIntervalType.Every2Years:
-                        date = date.AddYears(2);
+                        date = startDate.AddYears(step*2);
                         break;
-                    case TriggerDateIntervalType.EveryMaundyThursday:
-                        date = EasterDate(date.Year, -3);
-                        break;
-                    case TriggerDateIntervalType.EveryGoodFriday:
-                        date = EasterDate(date.Year, -2);
-                        break;
-                    case TriggerDateIntervalType.EveryHolySaturday:
-                        date = EasterDate(date.Year, -1);
-                        break;
-                    case TriggerDateIntervalType.EveryEasterDay:
-                        date = EasterDate(date.Year, 0);
-                        break;
-                    case TriggerDateIntervalType.EveryEasterMonday:
-                        date = EasterDate(date.Year, 1);
-                        break;
+                    default:
+                        return false;
                 }
+                step++;
             }
             return date == currentDate;
         }
