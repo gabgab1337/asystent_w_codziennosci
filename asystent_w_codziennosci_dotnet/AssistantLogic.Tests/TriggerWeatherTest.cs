@@ -1,7 +1,11 @@
 ﻿namespace AssistantLogic.Tests;
 using AssistantDatabase.Model;
+using AssistantLogic.IInternalServices;
+using AssistantLogic.InternalServices;
 using AssistantLogic.Model;
+using AssistantLogic.Triggers;
 using AssistantLogic.Triggers.Weather;
+using AssistantLogic.ViewModel;
 
 [TestClass]
 public class TriggerWeatherTest
@@ -152,12 +156,28 @@ public class TriggerWeatherTest
         Assert.AreEqual(expected, result);
     }
     [DataTestMethod]
-    [DataRow(false, DisplayName = "Brak pogody")]
-    public void IsRun_ShouldReturnFalse_WhenWeatherIsUnavailable(bool expected)
+    [DataRow(false, false, DisplayName = "Brak pogody, brak negacji")]
+    [DataRow(true, false, DisplayName = "Brak pogody, negacja")]
+    public void IsRun_ShouldReturnFalse_WhenWeatherIsUnavailable(bool negation, bool expected)
     {
         // Arrange
-        TriggerWeather triggerWeather = CreateTrigger(WeatherType.Default, "-50;60;0;12");
+        TriggerWeather triggerWeather = CreateTrigger(WeatherType.Default, "-50;60;0;12", negation);
         PlanDayParameters planDay = new PlanDayParameters();
+        // Act
+        bool result = triggerWeather.IsRun(planDay);
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+    [DataTestMethod]
+    [DataRow(15, false, true, DisplayName = "brak negacji dla 15 stopni")]
+    [DataRow(15, true, true, DisplayName = "negacja dla 15 stopni")]
+    [DataRow(25, false, false, DisplayName = "brak negacji dla 25 stopni")]
+    [DataRow(25, true, false, DisplayName = "negacja dla 25 stopni")]
+    public void IsRun_ShouldIgnoreNegationFlag_WhenTriggerIsNegated(int temperature, bool negation, bool expected)
+    {
+        // Arrange
+        TriggerWeather triggerWeather = CreateTrigger(WeatherType.Default, "10;20;0;1", negation);
+        PlanDayParameters planDay = CreateParameters(temperature, ScaleWind.Calm);
         // Act
         bool result = triggerWeather.IsRun(planDay);
         // Assert
@@ -182,4 +202,113 @@ public class TriggerWeatherTest
         planDay.Weather.SnowFall = snow;
         return planDay;
     }
+    [DataTestMethod]
+    [DataRow("", true, DisplayName = "brak")]
+    [DataRow("C:T", true, DisplayName = "C:T")]
+    [DataRow("C:F", false, DisplayName = "C:F")]
+    [DataRow("C:T,C:F", true, DisplayName = "C:T,C:F")]
+    [DataRow("C:F,C:T", true, DisplayName = "C:F,C:T")]
+    [DataRow("C:F,C:F", false, DisplayName = "C:F,C:F")]
+    [DataRow("C:T,P:T", true, DisplayName = "C:T,P:T")]
+    [DataRow("C:T,P:F", false, DisplayName = "C:T,P:F")]
+    [DataRow("C:F,P:T", false, DisplayName = "C:F,P:T")]
+    [DataRow("C:T,P:NF", true, DisplayName = "C:T,P:NF")]
+    [DataRow("C:T,P:NT", false, DisplayName = "C:T,P:NT")]
+    [DataRow("C:F,P:NF", false, DisplayName = "C:F,P:NF")]
+    [DataRow("P:NF", true, DisplayName = "P:NF")]
+    [DataRow("P:NT", false, DisplayName = "P:NT")]
+    [DataRow("P:F,P:T,P:NF", true, DisplayName = "P:F,P:T,P:NF")]
+    [DataRow("C:T,C:F,P:T", true, DisplayName = "C:T,C:F,P:T")]
+    [DataRow("C:F,C:F,P:T", false, DisplayName = "C:F,C:F,P:T")]
+    [DataRow("P:NF,P:NT", false, DisplayName = "P:NF,P:NT")]
+    public void CheckTriggers_ShouldRequireAllTriggersToBeSatisfied(string spec, bool expected)
+    {
+        // Arrange
+        TriggerService service = new TriggerService(null!);
+        List<ITrigger> triggers = BuildTriggers(spec);
+        PlanDayParameters parameters = new PlanDayParameters();
+        // Act
+        bool result = service.CheckTriggers(triggers, parameters);
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+    private static List<ITrigger> BuildTriggers(string spec)
+    {
+        List<ITrigger> triggers = new List<ITrigger>();
+        if (string.IsNullOrWhiteSpace(spec))
+        {
+            return triggers;
+        }
+        foreach (string code in spec.Split(','))
+        {
+            string[] parts = code.Split(":");
+            switch (parts[0])
+            {
+                case "C":
+                    switch (parts[1])
+                    {
+                        case "T":
+                            triggers.Add(new FakeTrigger(true, false, TriggerType.Time));
+                            break;
+                        case "F":
+                            triggers.Add(new FakeTrigger(false, false, TriggerType.Time));
+                            break;
+                        case "NT":
+                            triggers.Add(new FakeTrigger(true, true, TriggerType.Time));
+                            break;
+                        case "NF":
+                            triggers.Add(new FakeTrigger(false, true, TriggerType.Time));
+                            break;
+                        default:
+                            throw new ArgumentException($"Nieznany kod triggera: {parts[1]}");
+                    }
+                    break;
+                case "P":
+                    switch (parts[1])
+                    {
+                        case "T":
+                            triggers.Add(new FakeTrigger(true, false, TriggerType.Weather));
+                            break;
+                        case "F":
+                            triggers.Add(new FakeTrigger(false, false, TriggerType.Weather));
+                            break;
+                        case "NT":
+                            triggers.Add(new FakeTrigger(true, true, TriggerType.Weather));
+                            break;
+                        case "NF":
+                            triggers.Add(new FakeTrigger(false, true, TriggerType.Weather));
+                            break;
+                        default:
+                            throw new ArgumentException($"Nieznany kod triggera: {parts[1]}");
+                    }
+                    break;
+                default:
+                    throw new ArgumentException($"Nieznany typ triggera: {parts[0]}");
+            }
+        }
+        return triggers;
+    }
+    private class FakeTrigger : ITrigger
+    {
+        private readonly bool isRun;
+        private readonly bool negation;
+        private readonly TriggerType type;
+
+        public FakeTrigger(bool isRun, bool negation, TriggerType type)
+        {
+            this.isRun = isRun;
+            this.negation = negation;
+            this.type = type;
+        }
+
+        public bool IsRun(PlanDayParameters parameters) => isRun;
+        public bool Negation => negation;
+        public TriggerType Type => type;
+        public TriggerAddEditVM VM => throw new NotImplementedException();
+        public string Description => throw new NotImplementedException();
+        public string ShortDescription => throw new NotImplementedException();
+        public string SubTypeName => throw new NotImplementedException();
+    }
+
 }
+

@@ -72,7 +72,7 @@ public sealed class TriggerTimeTest
     [DataRow("26.10.2026 00:00:00", 2026, 10, 26, true, DisplayName = "ten sam dzień")]
     [DataRow("26.10.2026 00:00:00", 2026, 10, 27, false, DisplayName = "dzień później")]
     [DataRow("26.10.2026 00:00:00", 2026, 10, 25, false, DisplayName = "dzień wcześniej")]
-    [DataRow("26.10.2026 14:30:00", 2026, 10, 26, false, DisplayName = "ten sam dzień, godzina 14:30")]
+    [DataRow("26.10.2026 14:30:00", 2026, 10, 26, false, DisplayName = "ten sam dzień, godzina 14:30 (to nie jest wymaganie)")]
     public void IsRun_ShouldMatchSelectedDate(string triggerData, int year, int month, int day, bool expected)
     {
         // Arrange
@@ -152,7 +152,7 @@ public sealed class TriggerTimeTest
     [DataRow("31.01.2026 00:00:00", TriggerDateIntervalType.EveryMonth, 2026, 3, 31, true, DisplayName = "dryf z 31 stycznia")]
     [DataRow("31.01.2026 00:00:00", TriggerDateIntervalType.EveryMonth, 2026, 3, 28, false, DisplayName = "dryf z 31 stycznia 2")]
     [DataRow("29.02.2024 00:00:00", TriggerDateIntervalType.EveryYear, 2028, 2, 29, true, DisplayName = "dryf z 29 lutego")]
-    [DataRow("26.10.2026 14:30:00", TriggerDateIntervalType.EveryTwoDays, 2026, 10, 28, true, DisplayName = "pokaz z godziną")]
+    [DataRow("26.10.2026 14:30:00", TriggerDateIntervalType.EveryTwoDays, 2026, 10, 28, true, DisplayName = "pokaz z godziną (to nie jest wymaganie)")]
     [DataRow("31.01.2026 00:00:00", TriggerDateIntervalType.EveryMonth, 2026, 2, 28, true, DisplayName = "31.01.2026\tEveryMonth\t        28.02.2026\ttrue\t    zielony")]
     [DataRow("31.01.2026 00:00:00", TriggerDateIntervalType.EveryMonth, 2026, 3, 31, true, DisplayName = "31.01.2026\tEveryMonth\t        31.03.2026\ttrue\t    czerwony")]
     [DataRow("31.01.2026 00:00:00", TriggerDateIntervalType.EveryMonth, 2026, 4, 30, true, DisplayName = "31.01.2026\tEveryMonth\t        30.04.2026\ttrue\t    czerwony")]

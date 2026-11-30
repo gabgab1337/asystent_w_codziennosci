@@ -265,8 +265,7 @@ namespace AssistantLogic.Triggers.Time
                 case TriggerTimeType.WeekDay:
                     return this.weekDay == weekDay;
                 case TriggerTimeType.DateInterval:
-                    IsWorkinForDayWeekInDateInterval(weekDay, selectedDateStartInterval.Value, dateInterval.Value);
-                    break;
+                    return IsWorkinForDayWeekInDateInterval(weekDay, selectedDateStartInterval.Value, dateInterval.Value);
                 case TriggerTimeType.WorkingDay:
                     return weekDay == TriggerWeekDayType.Monday
                         || weekDay == TriggerWeekDayType.Tuesday

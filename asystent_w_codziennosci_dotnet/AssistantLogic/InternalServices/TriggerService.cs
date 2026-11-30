@@ -185,7 +185,7 @@ namespace AssistantLogic.InternalServices
             foreach (TaskDM taskDM in listOfTasks)
             {
                 List<ITrigger> triggers = GetTriggersForTask(taskDM.Id);
-                if (CheskTriggers(triggers, parameters))
+                if (CheckTriggers(triggers, parameters))
                 {
                     resultTasks.Add(taskDM);
                 }
@@ -200,7 +200,7 @@ namespace AssistantLogic.InternalServices
             foreach (TaskPointDM pointDM in listOfPoint)
             {
                 List<ITrigger> triggers = GetTriggersForPoint(pointDM.Id);
-                if (CheskTriggers(triggers, parameters))
+                if (CheckTriggers(triggers, parameters))
                 {
                     resultPoints.Add(pointDM);
                 }
@@ -211,7 +211,7 @@ namespace AssistantLogic.InternalServices
         public bool CheckTask(TaskDM task, PlanDayParameters parameters)
         {
             List<ITrigger> triggers = GetTriggersForTask(task.Id);
-            if (!CheskTriggers(triggers, parameters))
+            if (!CheckTriggers(triggers, parameters))
             {
                 return false;
             }
@@ -219,25 +219,16 @@ namespace AssistantLogic.InternalServices
             return true;
         }
 
-        private bool CheskTriggers(List<ITrigger> triggers, PlanDayParameters parameters)
+        internal bool CheckTriggers(List<ITrigger> triggers, PlanDayParameters parameters)
         {
-            if (triggers.Count == 0)
-            {
-                return true;
-            }
-            bool response = false;
             foreach (ITrigger trigger in triggers)
             {
-                if (trigger.IsRun(parameters))
+                if (trigger.IsRun(parameters)==trigger.Negation)
                 {
-                    if(trigger.Negation)
-                    {
-                        return false;
-                    }
-                    response = true;
+                    return false;
                 }
             }
-            return response;
+            return true;
         }
     }
 }
