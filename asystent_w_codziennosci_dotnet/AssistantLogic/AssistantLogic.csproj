@@ -15,4 +15,7 @@
 <ItemGroup>
   <ProjectReference Include="..\AsystenDatabase\AssistantDatabase.csproj" />
 </ItemGroup>
+<ItemGroup>
+  <InternalsVisibleTo Include="AssistantLogic.Tests" />
+</ItemGroup>
 </Project>

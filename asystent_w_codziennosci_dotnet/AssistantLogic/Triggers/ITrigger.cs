@@ -1,4 +1,5 @@
-﻿using AssistantLogic.Model;
+﻿using AssistantDatabase.Model;
+using AssistantLogic.Model;
 using AssistantLogic.ViewModel;
 
 namespace AssistantLogic.Triggers
@@ -9,7 +10,6 @@ namespace AssistantLogic.Triggers
         {
             get;
         }
-        
         string Description
         {
             get;

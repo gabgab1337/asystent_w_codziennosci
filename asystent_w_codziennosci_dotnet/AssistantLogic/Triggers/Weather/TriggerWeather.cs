@@ -3,6 +3,7 @@ using AssistantLogic.ViewModel;
 using AssistantLogic.Common;
 using AssistantLogic.Model;
 using System.Text;
+using System.Reflection.Metadata.Ecma335;
 
 namespace AssistantLogic.Triggers.Weather
 {
@@ -209,28 +210,46 @@ namespace AssistantLogic.Triggers.Weather
        
         public bool IsRun(PlanDayParameters parameters)
         {
-            DateTime currentDate = parameters.CurrentDate;
             WeatherModel weather = parameters.Weather;
+
+            if (weather == null)
+            {
+                return false;
+            }
 
            if (weather.Temperature < minTemperature || maxTemperature < weather.Temperature)
            {
                 return false;
            }
-            if (weather.WindPower < minWindPower || maxWindPower < weather.WindPower)
-            {
+           if (weather.WindPower < minWindPower || maxWindPower < weather.WindPower)
+           {
                 return false;
-            }
+           }
 
             switch (weatherType)
             {
                 case WeatherType.Default:
                     return true;
                 case WeatherType.Rain:
-                    return maxRainFall == weather.RainFall;
+                    if (weather.RainFall < minRainFall || maxRainFall < weather.RainFall)
+                    {
+                        return false;
+                    }
+                    else
+                    {
+                        return true;
+                    }
                 case WeatherType.Snow:
-                    return maxSnowFall == weather.SnowFall;
+                    if (weather.SnowFall < minSnowFall || maxSnowFall < weather.SnowFall)
+                    {
+                        return false;
+                    }
+                    else
+                    {
+                        return true;
+                    }
                 default:
-                    return false;
+                    return weather.WeatherType == weatherType;
             }   
         }
 
