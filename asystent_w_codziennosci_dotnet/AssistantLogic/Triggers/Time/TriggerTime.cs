@@ -306,6 +306,9 @@ namespace AssistantLogic.Triggers.Time
                     return weekDay == TriggerWeekDayType.Sunday;
                 case TriggerDateIntervalType.EveryEasterMonday:
                     return weekDay == TriggerWeekDayType.Monday;
+                case TriggerDateIntervalType.EveryFourMonths:
+                case TriggerDateIntervalType.EverySixMonths:
+                    return true;
             }
              return false;
         }
@@ -409,6 +412,12 @@ namespace AssistantLogic.Triggers.Time
                         break;
                     case TriggerDateIntervalType.Every2Years:
                         date = startDate.AddYears(step*2);
+                        break;
+                    case TriggerDateIntervalType.EveryFourMonths:
+                        date = startDate.AddMonths(step*4);
+                        break;
+                    case TriggerDateIntervalType.EverySixMonths:
+                        date = startDate.AddMonths(step*6);
                         break;
                     default:
                         return false;

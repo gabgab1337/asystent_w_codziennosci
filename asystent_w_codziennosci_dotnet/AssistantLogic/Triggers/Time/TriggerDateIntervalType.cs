@@ -36,5 +36,9 @@ namespace AssistantLogic.Triggers.TriggersTime
         EveryEasterDay,
         [Description("co poniedziałek wielkanocny")]
         EveryEasterMonday,
+        [Description("co 4 miesiące")]
+        EveryFourMonths,
+        [Description("co 6 miesięcy")]
+        EverySixMonths,
     }
 }
